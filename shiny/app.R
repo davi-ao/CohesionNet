@@ -48,28 +48,41 @@ source('create_network_function.R')
 ################################################################################
 # Define UI --------------------------------------------------------------------
 # Fluid container
+
 ui = page_sidebar(
-  title = 'CohesionNet',
+  title = div(
+    class = "d-flex align-items-center gap-4",
+    h1('CohesionNet', class = 'bslib-page-title navbar-brand'),
+    navset_underline(
+      nav_menu(
+        'Tools',
+        nav_item(
+          actionLink('join_networks', 'Join networks')))
+    )
+  ),
   window_title = 'CohesionNet 3.5.0',
   sidebar = sidebar(
     width = '400px',
     useShinyjs(),
-    div(id = 'fileInput', 
+    div(id = 'fileInput',
         fileInput('file', label = 'Select text files', multiple = T)),
     div(id = 'reset',
-        actionButton('reset', 
-                     label = 'Analyze other texts', 
+        actionButton('reset',
+                     label = 'Analyze other texts',
                      icon = icon('rotate')),
         style = 'display: none'),
-    selectInput('language', 
-                label = 'Language',
-                choices = list('English' = 1, 
-                               'Portuguese' = 2, 
+    selectInput('language',
+                label = span('Language',
+                             tooltip(icon('info-circle'),
+                                     "Edge cohesion indices are correct only for 
+                                     English")),
+                choices = list('English' = 1,
+                               'Portuguese' = 2,
                                'Spanish' = 3),
                 selected = 1),
     selectInput('vertex_type',
                 label = 'Vertex definition',
-                choices = list('token' = 1, 
+                choices = list('token' = 1,
                                'word' = 2,
                                'lemma' = 3,
                                'stem' = 4),
@@ -77,76 +90,76 @@ ui = page_sidebar(
     checkboxInput('lexical', 'Keep only lexical tokens', T),
     selectInput('edge_type',
                 label = 'Segment representation',
-                choices = list('line' = 1, 
+                choices = list('line' = 1,
                                'clique' = 2,
                                'dependency-based' = 3),
                 selected = 3),
     checkboxInput('weights', 'Sum multiple edges', F),
     checkboxInput('incidence_fidelity', 'Calculate Incidence-Fidelity (IF)', F),
-    actionButton('analyze', 
-                 label = 'Run analysis', 
-                 icon = icon('play'), 
+    actionButton('analyze',
+                 label = 'Run analysis',
+                 icon = icon('play'),
                  disabled = T)
   ),
   navset_card_tab(
     id = 'results',
-    nav_panel('Instructions', 
+    nav_panel('Instructions',
               div(
                 p('Click on the \'Browse...\' button to select at least one
-                  .txt file for analysis. Ensure the file contains a single 
-                  text. Precision can be improved if [.:?!…] are used 
-                  exclusively as sentence delimiters. You may any other uses of 
-                  these characters with different ones; for instance replace 
-                  decimal separators like in "1.5" with underscores, making it 
+                  .txt file for analysis. Ensure the file contains a single
+                  text. Precision can be improved if [.:?!…] are used
+                  exclusively as sentence delimiters. You may any other uses of
+                  these characters with different ones; for instance replace
+                  decimal separators like in "1.5" with underscores, making it
                   "1_5".'),
-                p('Select the language of the texts. Currently, Spanish and 
+                p('Select the language of the texts. Currently, Spanish and
                   Portuguese are limited to vertex cohesion indices.'),
-                p('Select the vertex definition. The definition "token" includes 
-                  all sets of characters delimited by a whitespace. The 
-                  definition "word" includes all tokens except those identified 
-                  as punctuation marks. The definition "lemma" includes only 
-                  unique lemmatized words. The definition "stem" includes only 
+                p('Select the vertex definition. The definition "token" includes
+                  all sets of characters delimited by a whitespace. The
+                  definition "word" includes all tokens except those identified
+                  as punctuation marks. The definition "lemma" includes only
+                  unique lemmatized words. The definition "stem" includes only
                   unique stemmed lemmas.'),
                 p('The option "Keep only lexical tokens" removes all tokens that
                   are not identified as nouns, adjectives, verbs or adverbs.'),
                 p('Select the segment representation. The "line" representation
-                  connects each consecutive token in a sentence. The "clique" 
-                  representation connects every token in a sentence with each 
+                  connects each consecutive token in a sentence. The "clique"
+                  representation connects every token in a sentence with each
                   other. The "dependecy-based" representation creates a tree of
                   dependency relations for each sentence.'),
-                p('The option "Sum multiple edges" add weights to edges and the 
+                p('The option "Sum multiple edges" add weights to edges and the
                   weights are the number of edge overlap.'),
-                p('The option "Calculate Incidence-Fidelity (IF)" add weights to 
+                p('The option "Calculate Incidence-Fidelity (IF)" add weights to
                   edges and the weights are the IF index (Teixeira', em('et al.,'), '2010)
                   .'),
-                p('After setting the appropriate values for these settings, 
-                  click the "Run analysis" button. Long texts may take several 
+                p('After setting the appropriate values for these settings,
+                  click the "Run analysis" button. Long texts may take several
                   minutes to process.')
-              ), 
+              ),
               style = 'padding:1em'),
-    nav_panel('References', 
+    nav_panel('References',
               div(
                 h5('Please, cite the following references when using this app:'),
-                p('Oliveira, D. A., & Pereira, H. B. B. (2024a). CohesionNet 
+                p('Oliveira, D. A., & Pereira, H. B. B. (2024a). CohesionNet
                   (v3.3.3). Zenodo.',
                   a('https://doi.org/10.5281/zenodo.11206286',
                     href = 'https://doi.org/10.5281/zenodo.11206286')),
-                p('Oliveira, D. A., & Pereira, H. B. B. (2024b). Modeling texts 
-                  with networks: Comparing five approaches to sentence 
-                  representation.', em('The European Physical Journal B,'),   
-                  em('97,'), 'Article 77. ', 
-                  a('https://doi.org/10.1140/epjb/s10051-024-00717-0', 
+                p('Oliveira, D. A., & Pereira, H. B. B. (2024b). Modeling texts
+                  with networks: Comparing five approaches to sentence
+                  representation.', em('The European Physical Journal B,'),
+                  em('97,'), 'Article 77. ',
+                  a('https://doi.org/10.1140/epjb/s10051-024-00717-0',
                     href = 'https://doi.org/10.1140/epjb/s10051-024-00717-0')),
-                p('Oliveira, D. A., Senna, V., & Pereira, H. B. B. (2024a). 
-                  CohesionNet: Software for network-based textual cohesion 
-                  analysis.', em('Software Impacts,'), em('22,'), 
-                  'Article 100712. ', 
+                p('Oliveira, D. A., Senna, V., & Pereira, H. B. B. (2024a).
+                  CohesionNet: Software for network-based textual cohesion
+                  analysis.', em('Software Impacts,'), em('22,'),
+                  'Article 100712. ',
                   a('https://doi.org/10.1016/j.simpa.2024.100712',
                     href = 'https://doi.org/10.1016/j.simpa.2024.100712')),
-                p('Oliveira, D. A., Senna, V., & Pereira, H. B. B. (2024b). 
-                  Indices of textual cohesion by lexical repetition based on 
-                  semantic networks of cliques. ', 
-                  em('Expert Systems with Applications,'), em('237,'), 
+                p('Oliveira, D. A., Senna, V., & Pereira, H. B. B. (2024b).
+                  Indices of textual cohesion by lexical repetition based on
+                  semantic networks of cliques. ',
+                  em('Expert Systems with Applications,'), em('237,'),
                   'Article 121580. ',
                   a('https://doi.org/10.1016/j.eswa.2023.121580',
                     href = 'https://doi.org/10.1016/j.eswa.2023.121580')),
@@ -154,10 +167,10 @@ ui = page_sidebar(
               div(),
               div(
                 h5('Incidence-Fidelity is defined in:'),
-                p('Teixeira, G. M., Aguiar, M. S. F., Carvalho, C. F., Dantas, 
-                  D. R., Cunha, M. V., Morais, J. H. M., Pereira, H. B. B., & 
-                  Miranda, J. G. V. (2010). Complex semantic networks. ', 
-                  em('International Journal of Modern Physics C,'), em('21'), 
+                p('Teixeira, G. M., Aguiar, M. S. F., Carvalho, C. F., Dantas,
+                  D. R., Cunha, M. V., Morais, J. H. M., Pereira, H. B. B., &
+                  Miranda, J. G. V. (2010). Complex semantic networks. ',
+                  em('International Journal of Modern Physics C,'), em('21'),
                   '(3), 333–347. ',
                   a('https://doi.org/10.1142/S0129183110015142',
                     href = 'https://doi.org/10.1142/S0129183110015142')),
@@ -529,6 +542,25 @@ server = function(input, output, session) {
     },
     contentType = 'application/zip'
   )
+  
+  observe({ 
+    showModal( 
+      modalDialog( 
+        title = "Join networks", 
+        fileInput('networks_to_join', 
+                  'Select multiple network files (.xlsx)',
+                  multiple = T),
+        actionButton('join',
+                     label = 'Join',
+                     disabled = T)
+      ) 
+    ) 
+  }) %>% 
+    bindEvent(input$join_networks) 
+  
+  observeEvent(input$networks_to_join, {
+    
+  })
 }
 
 # Run the app ------------------------------------------------------------------
