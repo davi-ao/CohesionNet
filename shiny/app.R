@@ -124,7 +124,7 @@ ui = page_sidebar(
       )
     )
   ),
-  window_title = 'CohesionNet 3.7.0',
+  window_title = 'CohesionNet 3.7.1',
   sidebar = sidebar(
     width = '420px',
     accordion(
@@ -351,11 +351,11 @@ ui = page_sidebar(
       value = 'references',
       div(
         h5('Please, cite the following references when using this app:'),
-        p('Oliveira, D. A., & Pereira, H. B. B. (2024a). CohesionNet
-          (v3.3.3). Zenodo.',
+        p('Oliveira, D. A., & Pereira, H. B. B. (2026). CohesionNet
+          (v3.7.1). Zenodo.',
           a('https://doi.org/10.5281/zenodo.11206286',
             href = 'https://doi.org/10.5281/zenodo.11206286')),
-        p('Oliveira, D. A., & Pereira, H. B. B. (2024b). Modeling texts
+        p('Oliveira, D. A., & Pereira, H. B. B. (2024). Modeling texts
           with networks: Comparing five approaches to sentence
           representation.', em('The European Physical Journal B,'),
           em('97,'), 'Article 77. ',
