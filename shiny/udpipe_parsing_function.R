@@ -1,52 +1,67 @@
-udpipe_parsing = function(text, language, complete = T) {
-  model = switch(
-    language,
-    '1' = udpipe_load_model('./english-lines-ud-2.5-191206.udpipe'),
-    '2' = udpipe_load_model('./portuguese-gsd-ud-2.5-191206.udpipe'),
-    '3' = udpipe_load_model('./spanish-ancora-ud-2.5-191206.udpipe'))
+.udpipe_model_cache = new.env(parent = emptyenv())
 
-  if (complete) {
-    # Parsing with udpipe
-    parsed_text = text %>%
-      udpipe(object = model) %>%
-      select(sentence_id, token, lemma, upos, token_id, head_token_id) %>%
-      rename(segment_id = sentence_id) %>%
-      mutate(pos = upos,
-             word = token %>% str_to_lower(),
-             lemma = lemma %>% str_to_lower(),
-             stem = lemma %>%
-               str_to_lower() %>%
-               wordStem(language = switch(language,
-                                          '1' = 'english',
-                                          '2' = 'portuguese',
-                                          '3' = 'spanish'))) %>%
-      mutate(pos = case_match(pos,
-                              'ADJ' ~ 'JJ',
-                              'ADV' ~ 'RB',
-                              'NOUN' ~ 'NN',
-                              'NUM' ~ 'NN',
-                              'PROPN' ~ 'NN',
-                              'VERB' ~ 'VB',
-                              .default = pos)) %>%
-      # If lemmatization or stemming returned NA, use the lowercase token instead
-      mutate(lemma = ifelse(is.na(lemma), str_to_lower(token), lemma),
-             stem = ifelse(is.na(stem), lemma, stem)) %>%
-      group_by(segment_id) %>%
-      relocate(segment_id, 
-               token, 
-               word, 
-               lemma, 
-               stem, 
-               upos, 
-               pos, 
-               token_id, 
-               head_token_id)
-  } else {
-    parsed_text = text %>%
-      udpipe_annotate(object = model, tagger = 'none', parser = 'none') %>%
-      as_tibble() %>%
-      select(sentence_id)
+load_udpipe_model = function(language) {
+  lang_key = as.character(language)
+  if (exists(lang_key, envir = .udpipe_model_cache, inherits = FALSE)) {
+    return(get(lang_key, envir = .udpipe_model_cache, inherits = FALSE))
   }
 
-  parsed_text
+  model_path = switch(
+    lang_key,
+    '1' = './english-lines-ud-2.5-191206.udpipe',
+    '2' = './portuguese-gsd-ud-2.5-191206.udpipe',
+    '3' = './spanish-ancora-ud-2.5-191206.udpipe',
+    stop(sprintf('Unsupported language code: "%s".', lang_key))
+  )
+
+  model = udpipe::udpipe_load_model(model_path)
+  assign(lang_key, model, envir = .udpipe_model_cache)
+  model
+}
+
+udpipe_parsing = function(text, language, model = NULL) {
+  lang_key = as.character(language)
+  if (is.null(model)) {
+    model = load_udpipe_model(lang_key)
+  }
+
+  raw = udpipe::udpipe(x = text, object = model)
+
+  word = tolower(raw$token)
+  lemma = tolower(raw$lemma)
+  lemma = ifelse(is.na(lemma), word, lemma)
+
+  stem_lang = switch(
+    lang_key,
+    '1' = 'english',
+    '2' = 'portuguese',
+    '3' = 'spanish',
+    stop(sprintf('Unsupported language code: "%s".', lang_key))
+  )
+  stem = SnowballC::wordStem(lemma, language = stem_lang)
+  stem = ifelse(is.na(stem), lemma, stem)
+
+  pos_map = c(
+    ADJ = 'JJ',
+    ADV = 'RB',
+    NOUN = 'NN',
+    NUM = 'NN',
+    PROPN = 'NN',
+    VERB = 'VB'
+  )
+  pos = unname(pos_map[raw$upos])
+  pos = ifelse(is.na(pos), raw$upos, pos)
+
+  data.frame(
+    segment_id = raw$sentence_id,
+    token = raw$token,
+    word = word,
+    lemma = lemma,
+    stem = stem,
+    upos = raw$upos,
+    pos = pos,
+    token_id = raw$token_id,
+    head_token_id = raw$head_token_id,
+    stringsAsFactors = FALSE
+  )
 }
