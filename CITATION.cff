@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "CohesionNet"
+version: 3.7.1
+license: "Apache-2.0"
+type: software
+abstract: "Software for Network-Based Textual Cohesion Analysis"
+message: "If you use this software, please cite it as below."
+authors:
+  - given-names: Davi Alves
+    family-names: Oliveira
+    affiliation: Universidade do Estado da Bahia
+    orcid: "https://orcid.org/0000-0001-6834-0579"
+keywords:
+  - lexical cohesion
+  - semantic network
+  - text analysis
